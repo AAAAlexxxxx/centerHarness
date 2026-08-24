@@ -1,0 +1,68 @@
+{
+  "repositories": [
+    {
+      "id": "payment",
+      "display_name": "Payment Service",
+      "mirror_path": "/data/git-mirrors/payment.git",
+      "default_revision": "main"
+    }
+  ],
+  "modes": [
+    {
+      "id": "view",
+      "display_name": "View（只读）",
+      "description": "代码定位、调用链与 Git 历史分析",
+      "agent_preset": "code-locator",
+      "read_only": true,
+      "repository": "payment",
+      "revision": "main",
+      "environment": "integration",
+      "mcp_servers": ["company-memory", "readonly-database"],
+      "skills": ["service-architecture"]
+    }
+  ],
+  "environments": [
+    {
+      "id": "integration",
+      "display_name": "Integration",
+      "description": "集成环境只读网络",
+      "env_file": "/data/dsh-environments/integration.env",
+      "docker_networks": ["company-integration"],
+      "mcp_servers": ["company-memory", "readonly-database"],
+      "skills": ["service-architecture"]
+    }
+  ],
+  "mcp_servers": [
+    {
+      "id": "company-memory",
+      "display_name": "公司知识库",
+      "server_name": "company_memory",
+      "url_env": "MEMORY_MCP_URL",
+      "header_env": {"Authorization": "MEMORY_MCP_AUTHORIZATION"}
+    },
+    {
+      "id": "readonly-database",
+      "display_name": "只读数据库网关",
+      "server_name": "readonly_database",
+      "url_env": "DATABASE_MCP_URL",
+      "header_env": {"Authorization": "DATABASE_MCP_AUTHORIZATION"}
+    }
+  ],
+  "skills": [
+    {
+      "id": "service-architecture",
+      "display_name": "服务架构说明",
+      "bundled": true
+    }
+  ],
+  "runtime": {
+    "image": "company/dsh-code-locator:v0.3.0",
+    "workspace_root": "/data/workspaces",
+    "session_state_root": "/data/dsh-sessions",
+    "host_bind": "0.0.0.0",
+    "public_host": "10.10.1.20",
+    "container_port": 3080,
+    "memory_limit": "2g",
+    "cpu_limit": "2.0"
+  }
+}

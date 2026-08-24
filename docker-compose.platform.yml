@@ -1,0 +1,29 @@
+services:
+  platform:
+    build:
+      context: .
+      dockerfile: Dockerfile.platform
+    image: ${PLATFORM_IMAGE:-company/dsh-code-locator-platform:v0.3.0}
+    container_name: dsh-code-locator-platform
+    init: true
+    environment:
+      PLATFORM_HOST: 0.0.0.0
+      PLATFORM_PORT: 8090
+      PLATFORM_CONFIG: /config/platform.json
+      PLATFORM_DATABASE: /data/dsh-sessions/platform.sqlite3
+      DOCKER_HOST: unix:///var/run/docker.sock
+    ports:
+      - "${PLATFORM_BIND:-127.0.0.1}:${PLATFORM_PORT:-8090}:8090"
+    volumes:
+      - type: bind
+        source: ${PLATFORM_CONFIG_PATH:-./config/platform.example.json}
+        target: /config/platform.json
+        read_only: true
+      - type: bind
+        source: ${DATA_ROOT:-/data}
+        target: /data
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    restart: unless-stopped
+    stop_grace_period: 30s

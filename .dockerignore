@@ -1,0 +1,17 @@
+.git
+vendor/deepseek-harness/.git
+vendor/deepseek-harness/node_modules
+vendor/deepseek-harness/**/node_modules
+vendor/deepseek-harness/**/lib
+vendor/deepseek-harness/**/dist
+.gitignore
+.env
+.dsh-validation
+.npm-cache
+.venv
+**/__pycache__
+.pytest_cache
+*.egg-info
+data
+workspace
+*.log

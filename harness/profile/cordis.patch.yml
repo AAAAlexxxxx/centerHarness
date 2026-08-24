@@ -1,0 +1,64 @@
+# company/dsh-code-locator deployment patch for DeepSeek Harness 0.1.1-rc.2.
+# A patch replaces a row's entire config, so all owned keys are restated.
+
+- id: system-prompt
+  config:
+    persona: >-
+      You are a read-only code-location agent powered by {{model}}. Your workspace is {{cwd}}.
+
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: !!js process.env.MODEL_NAME ?? 'deepseek-v4-flash'
+
+- id: sandbox-policy
+  config:
+    mode: read-only
+    workspaceRoot: /workspace
+
+- id: approval
+  config:
+    policy: never
+
+- id: permission
+  config:
+    defaultPreset: read-only
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: never
+
+- id: fs-sandbox
+  config:
+    cwd: /workspace
+
+# Container-only deployment: the host publishes a bounded random port and the
+# runtime container never receives the Docker socket or host credentials.
+- id: webserver
+  config:
+    host: 0.0.0.0
+    port: !!js ctx.webStartup.port ?? 3080
+
+- id: agent-presets
+  config:
+    default: !!js process.env.AGENT_PRESET ?? 'code-locator'
+    includeUserRoot: false
+
+- insert:
+    - id: code-search-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: code_search
+        transport: stdio
+        command: /opt/venv/bin/python
+        args: [-m, dsh_code_locator.mcp_server]
+        env:
+          WORKSPACE: /workspace
+        cwd: /workspace
+        toolCallTimeoutMs: 30000
+        failOnStartupError: true
+        reconnect:
+          enabled: true
+          initialDelayMs: 500
+          maxDelayMs: 30000
+          maxAttempts: 10

@@ -1,0 +1,33 @@
+services:
+  code-locator:
+    build:
+      context: .
+    image: ${RUNTIME_IMAGE:-company/dsh-code-locator:v0.3.0}
+    container_name: dsh-${SESSION_ID:-local}
+    environment:
+      SESSION_ID: ${SESSION_ID:-local}
+      WORKSPACE: /workspace
+      MODEL_BASE_URL: ${MODEL_BASE_URL:?MODEL_BASE_URL is required}
+      MODEL_API_KEY: ${MODEL_API_KEY:?MODEL_API_KEY is required}
+      MODEL_NAME: ${MODEL_NAME:-deepseek-v4-flash}
+      HARNESS_PORT: 3080
+      HARNESS_TRUSTED_HOSTS: ${PUBLIC_HOST:-127.0.0.1}
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:-4080}:3080"
+    volumes:
+      - type: bind
+        source: ${WORKSPACE_PATH:-./workspace}
+        target: /workspace
+        read_only: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+      - /home/node/.dsh:rw,noexec,nosuid,nodev,size=512m,uid=1000,gid=1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: ${HARNESS_MEMORY_LIMIT:-2g}
+    cpus: ${HARNESS_CPU_LIMIT:-2.0}
+    restart: "no"

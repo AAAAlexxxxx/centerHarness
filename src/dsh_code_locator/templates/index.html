@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harness Launchpad</title>
+  <meta name="description" content="启动带企业 MCP 与 Skills 的隔离 DeepSeek Harness 工作区">
+  <link rel="stylesheet" href="{{ url_for('static', path='/portal.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Harness Launchpad 首页">
+      <span class="brand-mark">H</span>
+      <span>Harness Launchpad</span>
+    </a>
+    <span class="status"><i></i> Control plane online</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">TEAM AGENT RUNTIME</p>
+        <h1>把代码、环境和企业工具<br>装进一个可销毁的会话。</h1>
+        <p class="intro">只需选择 View 模式。代码版本、远端环境、企业 MCP、数据库网关与 Skills 已由管理员预制，平台会一次性装配并启动隔离 Harness。</p>
+      </div>
+      <div class="flow" aria-label="启动过程">
+        <div><strong>01</strong><span>选择 View</span></div>
+        <b>→</b>
+        <div><strong>02</strong><span>注入预制能力</span></div>
+        <b>→</b>
+        <div><strong>03</strong><span>进入 Harness</span></div>
+      </div>
+    </section>
+
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+    <section class="launch-grid">
+      <form class="launcher" method="post" action="/sessions">
+        <div class="section-heading">
+          <span>NEW SESSION</span>
+          <h2>选择运行模式</h2>
+        </div>
+
+        <fieldset>
+          <legend>运行模式</legend>
+          <div class="mode-grid single">
+            {% for mode in catalog.modes %}
+            <label class="mode-card">
+              <input type="radio" name="mode" value="{{ mode.id }}" {% if loop.first %}checked{% endif %}>
+              <span class="mode-icon">⌁</span>
+              <strong>{{ mode.display_name }}</strong>
+              <small>{{ mode.description }}</small>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="bundle-preview" aria-label="管理员预制能力">
+          <span>ADMIN PRESET</span>
+          <strong>代码快照 · 远端网络 · 企业 MCP · 只读数据库网关 · 公司 Skills</strong>
+          <small>这些内容由平台配置和 Runtime 镜像统一维护，普通用户不能修改，也不需要逐项选择。</small>
+        </div>
+
+        <button class="launch" type="submit" data-launch-button><span>启动 DeepSeek Harness</span><b>↗</b></button>
+        <p class="policy">用户请求只包含 Mode ID；代码、环境、网络、MCP、Skills 与凭据均不能由浏览器覆盖。</p>
+      </form>
+
+      <aside class="runtime-card">
+        <p class="eyebrow">VIEW RUNTIME</p>
+        <h2>每次启动都会得到</h2>
+        <ul>
+          <li><span>01</span><div><strong>独立 Workspace</strong><small>指定版本，自包含 Git 历史，只读挂载</small></div></li>
+          <li><span>02</span><div><strong>独立 Harness</strong><small>多轮会话、工具调用、上下文持续保存</small></div></li>
+          <li><span>03</span><div><strong>环境能力包</strong><small>批准的网络、MCP、数据库网关和 Skills</small></div></li>
+          <li><span>04</span><div><strong>随时销毁</strong><small>停止容器不影响 Mirror 与其他用户</small></div></li>
+        </ul>
+        <div class="selection-summary" aria-live="polite">
+          <span>即将启动</span>
+          <strong data-summary-target>正在读取配置…</strong>
+          <small data-summary-capabilities>管理员预制 Bundle 将自动注入</small>
+        </div>
+        <div class="guardrail"><b>READ ONLY</b><span>无 Shell · 无编辑 · 无生产写操作</span></div>
+      </aside>
+    </section>
+
+    <section class="sessions">
+      <div class="section-heading">
+        <span>SESSION INVENTORY</span>
+        <h2>最近会话</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>会话</th><th>仓库 / 版本</th><th>环境</th><th>状态</th><th></th></tr></thead>
+          <tbody>
+          {% for session in sessions %}
+            <tr>
+              <td><strong>{{ session.id }}</strong><small>{{ session.created_at[:19].replace('T', ' ') }}</small></td>
+              <td>{{ session.repository }}<small>{{ session.revision }}</small></td>
+              <td>{{ session.environment }}<small>{{ session.mode }}</small></td>
+              <td><span class="pill {{ session.status }}">{{ session.status }}</span></td>
+              <td class="actions">
+                {% if session.url %}<a href="{{ session.url }}" target="_blank" rel="noopener">进入 ↗</a>{% endif %}
+                {% if session.status == 'running' %}<form method="post" action="/sessions/{{ session.id }}/stop"><button type="submit">停止</button></form>{% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td class="no-sessions" colspan="5">还没有会话。完成上方配置后启动第一个 View Runtime。</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', path='/portal.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.env
+.venv/
+.npm-cache/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+data/*
+!data/AGENTS.md
+config/platform.json
+config/environments/*.env
+lakebase相关/

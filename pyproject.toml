@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dsh-code-locator"
+version = "0.3.0"
+description = "Python read-only code search runtime extensions for DeepSeek Harness"
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+  "Operating System :: POSIX :: Linux",
+]
+dependencies = [
+  "fastapi==0.141.1",
+  "jinja2==3.1.6",
+  "mcp==2.0.0",
+  "uvicorn==0.52.4",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest==8.4.2",
+]
+
+[project.scripts]
+dsh-code-search-mcp = "dsh_code_locator.mcp_server:main"
+dsh-code-locator-runtime = "dsh_code_locator.entrypoint:main"
+dsh-code-locator = "dsh_code_locator.session_cli:main"
+dsh-code-locator-platform = "dsh_code_locator.portal:main"
+dsh-code-locator-image = "dsh_code_locator.image_cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dsh_code_locator = ["templates/*.html", "static/*.css", "static/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
